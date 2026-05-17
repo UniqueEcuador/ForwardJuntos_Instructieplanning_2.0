@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForwardJuntos 2.0 — Master Architectuur</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,600;1,9..144,300&family=Instrument+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f7f4ee;
+  --bg2:       #ffffff;
+  --bg3:       #edeae2;
+  --ink:       #1a1714;
+  --ink2:      #4a4540;
+  --ink3:      #9c948a;
+  --gold:      #b8860b;
+  --gold-dim:  rgba(184,134,11,0.1);
+  --purple:    #4a1d96;
+  --purple-dim:rgba(74,29,150,0.08);
+  --green:     #1a5c3a;
+  --green-dim: rgba(26,92,58,0.08);
+  --red:       #8b1a1a;
+  --red-dim:   rgba(139,26,26,0.08);
+  --cyan:      #0c4a6e;
+  --cyan-dim:  rgba(12,74,110,0.08);
+  --border:    rgba(26,23,20,0.1);
+  --r:         12px;
+}
+
+@media print {
+  body { font-size: 11px; }
+  .no-print { display: none; }
+  .layer-card, .tier-card, .phase-block { break-inside: avoid; }
+  h2 { break-before: page; }
+  h2:first-of-type { break-before: auto; }
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  padding: 48px 24px 80px;
+}
+
+.wrap { max-width: 860px; margin: 0 auto; }
+
+/* ── HEADER ── */
+.doc-header {
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 24px;
+  margin-bottom: 48px;
+}
+.doc-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+.doc-title {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 5vw, 52px);
+  font-weight: 200;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.doc-title em { font-style: italic; color: var(--gold); }
+.doc-sub {
+  font-size: 14px;
+  color: var(--ink2);
+  max-width: 580px;
+  line-height: 1.7;
+}
+.doc-meta {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  font-size: 11px;
+  color: var(--ink3);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── CONSTRAINT BOX ── */
+.constraint-box {
+  background: var(--gold-dim);
+  border: 1px solid rgba(184,134,11,0.3);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 32px;
+}
+.constraint-box h3 {
+  grid-column: 1/-1;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+.constraint-item {
+  font-size: 12px;
+  color: var(--ink2);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.constraint-item::before { content: '—'; color: var(--ink3); flex-shrink: 0; }
+
+/* ── SECTION HEADERS ── */
+h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 200;
+  margin-bottom: 6px;
+  margin-top: 48px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+h2 em { font-style: italic; color: var(--gold); }
+.section-sub {
+  font-size: 13px;
+  color: var(--ink3);
+  margin-bottom: 24px;
+}
+
+h3 {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+
+/* ── 5 LAGEN ── */
+.layers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.layer-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 0 16px;
+  align-items: start;
+  background: var(--bg2);
+  position: relative;
+  overflow: hidden;
+}
+.layer-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+}
+.layer-card.l1::before { background: var(--purple); }
+.layer-card.l2::before { background: var(--gold); }
+.layer-card.l3::before { background: var(--cyan); }
+.layer-card.l4::before { background: var(--green); }
+.layer-card.l5::before { background: var(--red); }
+
+.layer-num {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 200;
+  color: var(--ink3);
+  line-height: 1;
+  padding-top: 2px;
+}
+.layer-body {}
+.layer-naam {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.layer-tech {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  margin-bottom: 8px;
+}
+.layer-desc {
+  font-size: 12px;
+  color: var(--ink2);
+  line-height: 1.6;
+}
+.layer-components {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+.comp-tag {
+  font-size: 10px;
+  padding: 2px 9px;
+  border-radius: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--ink2);
+  font-family: 'DM Mono', monospace;
+}
+.layer-status {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  align-self: flex-start;
+}
+.s-live   { background: var(--green-dim); color: var(--green); }
+.s-bouw   { background: var(--gold-dim); color: var(--gold); }
+.s-plan   { background: var(--purple-dim); color: var(--purple); }
+.s-later  { background: var(--bg3); color: var(--ink3); }
+
+/* ── DATA SCHEMA ── */
+.schema-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.schema-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+}
+.schema-naam {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--purple);
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.schema-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(26,23,20,0.05);
+  gap: 8px;
+}
+.schema-field:last-child { border-bottom: none; }
+.field-name { font-family: 'DM Mono', monospace; color: var(--ink2); }
+.field-type { color: var(--ink3); font-size: 10px; background: var(--bg3); padding: 1px 6px; border-radius: 4px; }
+.field-pk   { color: var(--gold); font-size: 10px; font-weight: 500; }
+
+/* ── COMPONENTEN GRID ── */
+.comp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.comp-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+}
+.comp-card-naam {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comp-card-desc {
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.comp-card-props {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink3);
+  background: var(--bg3);
+  border-radius: 6px;
+  padding: 8px 10px;
+  line-height: 1.8;
+}
+
+/* ── FASERING ── */
+.fases {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.phase-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.phase-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.p1::before { background: var(--green); }
+.p2::before { background: var(--gold); }
+.p3::before { background: var(--purple); }
+.p4::before { background: var(--cyan); }
+
+.phase-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink3);
+  margin-bottom: 6px;
+}
+.phase-naam {
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 200;
+  margin-bottom: 4px;
+}
+.phase-naam em { font-style: italic; }
+.phase-periode {
+  font-size: 11px;
+  color: var(--ink3);
+  margin-bottom: 14px;
+  font-family: 'DM Mono', monospace;
+}
+.phase-acties {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.phase-acties li {
+  font-size: 12px;
+  color: var(--ink2);
+  padding-left: 14px;
+  position: relative;
+  line-height: 1.5;
+}
+.phase-acties li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--ink3);
+}
+.phase-doel {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── PRICING ── */
+.pricing-tabel {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+}
+.pricing-tabel th {
+  background: var(--bg3);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  letter-spacing: 0.3px;
+}
+.pricing-tabel td {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink2);
+  vertical-align: top;
+  line-height: 1.6;
+  background: var(--bg2);
+}
+.pricing-tabel tr:hover td { background: var(--bg3); }
+.tier-naam {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 13px;
+}
+.tier-prijs {
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 200;
+  color: var(--gold);
+}
+
+/* ── AI ROUTER ── */
+.ai-flow {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.ai-stap {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(26,23,20,0.05);
+}
+.ai-stap:last-child { border-bottom: none; }
+.ai-stap-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--purple-dim);
+  border: 1px solid var(--purple);
+  color: var(--purple);
+  font-size: 11px;
+  font-weight: 500;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-family: 'DM Mono', monospace;
+}
+.ai-stap-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.ai-stap-desc {
+  font-size: 12px;
+  color: var(--ink3);
+  line-height: 1.5;
+}
+.ai-code {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--purple);
+  background: var(--purple-dim);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+/* ── CHECKLIST ── */
+.start-checklist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-size: 12px;
+}
+.check-box {
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+}
+.check-done { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.check-todo { border-color: var(--ink3); }
+.check-text { flex: 1; line-height: 1.5; color: var(--ink2); }
+.check-text strong { color: var(--ink); font-weight: 500; display: block; margin-bottom: 2px; }
+.check-when { font-size: 10px; color: var(--ink3); font-family: 'DM Mono', monospace; }
+
+/* ── PRINT BTN ── */
+.print-btn {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 10px 20px;
+  background: var(--ink);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.print-btn:hover { background: var(--gold); }
+
+@media (max-width: 640px) {
+  .schema-grid { grid-template-columns: 1fr; }
+  .fases { grid-template-columns: 1fr; }
+  .comp-grid { grid-template-columns: 1fr; }
+  .start-checklist { grid-template-columns: 1fr; }
+  .constraint-box { grid-template-columns: 1fr; }
+  .layer-card { grid-template-columns: 32px 1fr; }
+  .layer-status { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- ── HEADER ── -->
+<div class="doc-header">
+  <div class="doc-eyebrow">ForwardJuntos · Masterplan · Mei 2026</div>
+  <h1 class="doc-title">
+    Platform<br>
+    <em>Architectuur 2.0</em>
+  </h1>
+  <p class="doc-sub">
+    EO Principles × Notion Structuur × ForwardJuntos Missie.<br>
+    Een modulair, energie-bewust SaaS platform dat groeit met jou —
+    voor MS-patiënten, voor je dochter, voor de wereld.
+  </p>
+  <div class="doc-meta">
+    <span>📅 Start: 9 juni 2026</span>
+    <span>⚡ Energie-bewust: max 20% weekbudget</span>
+    <span>🎯 Fase 1 doel: 100 gebruikers</span>
+    <span>💶 MVP: €0 investering</span>
+  </div>
+</div>
+
+<!-- ── CONSTRAINTS ── -->
+<div class="constraint-box">
+  <h3>Niet-onderhandelbare kaders</h3>
+  <div class="constraint-item">Gezondheid en herstel zijn altijd prioriteit #1</div>
+  <div class="constraint-item">Energie &lt; 4/10 → pauze-protocol actief, alles stopt</div>
+  <div class="constraint-item">Max 20% weekbudget voor business (energie-eenheid)</div>
+  <div class="constraint-item">Geen grote investeringen vóór bewezen tractie</div>
+  <div class="constraint-item">Dochter-tijd = 30% weekbudget, niet onderhandelbaar</div>
+  <div class="constraint-item">Alles GDPR-first — gezondheidsdata blijft bij gebruiker</div>
+</div>
+
+<!-- ── DEEL 1: 5 LAGEN ── -->
+<h2>① De <em>5-lagen</em> architectuur</h2>
+<p class="section-sub">Van gebruiker naar infrastructuur — elke laag bouwt op de vorige</p>
+
+<div class="layers">
+
+  <div class="layer-card l1">
+    <div class="layer-num">1</div>
+    <div class="layer-body">
+      <div class="layer-naam">UI / Experience Layer</div>
+      <div class="layer-tech">Framer · Vanilla JS · HTML/CSS</div>
+      <div class="layer-desc">Wat de gebruiker ziet en voelt. Mobiel-first, energiebewust ontworpen UX — ook voor mensen met MS-vermoeidheid. Elke interactie is één tik, geen cognitieve belasting.</div>
+      <div class="layer-components">
+        <span class="comp-tag">EnergyBattery</span>
+        <span class="comp-tag">SymptoomKaart</span>
+        <span class="comp-tag">MSGezicht</span>
+        <span class="comp-tag">ZenuwVisualisatie</span>
+        <span class="comp-tag">DagPlanner</span>
+        <span class="comp-tag">VentouxTracker</span>
+      </div>
+    </div>
+    <div class="layer-status s-bouw">In bouw → juni</div>
+  </div>
+
+  <div class="layer-card l2">
+    <div class="layer-num">2</div>
+    <div class="layer-body">
+      <div class="layer-naam">Component Library (Block-based)</div>
+      <div class="layer-tech">Notion-principe: "Everything is a Block"</div>
+      <div class="layer-desc">Herbruikbare, modulaire componenten. Op een slechte dag: verwijder complexe blokken, houd basis over. Op een goede dag: voeg AI-advies blokken toe. Één component bouwen = overal herbruikbaar.</div>
+      <div class="layer-components">
+        <span class="comp-tag">EnergyBlock</span>
+        <span class="comp-tag">SymptoomBlock</span>
+        <span class="comp-tag">AIAdviesBlock</span>
+        <span class="comp-tag">RouteBlock</span>
+        <span class="comp-tag">QuoteBlock</span>
+      </div>
+    </div>
+    <div class="layer-status s-plan">Fase 2</div>
+  </div>
+
+  <div class="layer-card l3">
+    <div class="layer-num">3</div>
+    <div class="layer-body">
+      <div class="layer-naam">AI Router Layer</div>
+      <div class="layer-tech">Claude API · Prompt Engineering · Context Management</div>
+      <div class="layer-desc">Jij bent de regisseur, AI is de uitvoerder. De AI Router vertaalt gebruikersinput (energie, symptomen, doelen) naar persoonlijke adviezen. Geen generieke chatbot — een digitale twin die jouw visie executeert.</div>
+      <div class="layer-components">
+        <span class="comp-tag">EnergyAdvisor</span>
+        <span class="comp-tag">PacingCoach</span>
+        <span class="comp-tag">SymptoomAnalyser</span>
+        <span class="comp-tag">ContentGenerator</span>
+      </div>
+    </div>
+    <div class="layer-status s-plan">Fase 2</div>
+  </div>
+
+  <div class="layer-card l4">
+    <div class="layer-num">4</div>
+    <div class="layer-body">
+      <div class="layer-naam">Data / State Layer</div>
+      <div class="layer-tech">JSON · localStorage · Node.js · (later: database)</div>
+      <div class="layer-desc">Notion-principe: "Databases with Relations". Drie kernentiteiten die alles verbinden: gebruiker, energie-log, symptomen. GDPR-first — data blijft lokaal totdat gebruiker expliciet kiest voor cloud sync.</div>
+      <div class="layer-components">
+        <span class="comp-tag">users</span>
+        <span class="comp-tag">energy_logs</span>
+        <span class="comp-tag">symptoms</span>
+        <span class="comp-tag">routes</span>
+        <span class="comp-tag">sessions</span>
+      </div>
+    </div>
+    <div class="layer-status s-live">Basis live</div>
+  </div>
+
+  <div class="layer-card l5">
+    <div class="layer-num">5</div>
+    <div class="layer-body">
+      <div class="layer-naam">Infrastructure / Deploy Layer</div>
+      <div class="layer-tech">GitHub Pages · Node.js lokaal · (later: VPS / Framer hosting)</div>
+      <div class="layer-desc">Lokale server draait al op 127.0.0.1:8080. GitHub Pages voor publieke pagina's. Geen dure hosting totdat tractie bewezen is. Schalen pas als 100 gebruikers bereikt zijn.</div>
+      <div class="layer-components">
+        <span class="comp-tag">GitHub Pages</span>
+        <span class="comp-tag">Express server</span>
+        <span class="comp-tag">Git versioning</span>
+        <span class="comp-tag">forwardjuntos.nl</span>
+      </div>
+    </div>
+    <div class="layer-status s-live">Live ✓</div>
+  </div>
+
+</div>
+
+<!-- ── DEEL 2: DATA SCHEMA ── -->
+<h2>② Data <em>schema</em></h2>
+<p class="section-sub">Notion-stijl: drie databases met relaties — simpel, uitbreidbaar, GDPR-safe</p>
+
+<div class="schema-grid">
+
+  <div class="schema-card">
+    <div class="schema-naam">users</div>
+    <div class="schema-field"><span class="field-name">id</span><span class="field-pk">PK · uuid</span></div>
+    <div class="schema-field"><span class="field-name">naam</span><span class="field-type">string</span></div>
+    <div class="schema-field"><span class="field-name">energie_drempel</span><span class="field-type">integer 1-10</span></div>
+    <div class="schema-field"><span class="field-name">ms_type</span><span class="field-type">enum</span></div>
+    <div class="schema-field"><span class="field-name">diagnose_jaar</span><span class="field-type">year</span></div>
+    <div class="schema-field"><span class="field-name">taal</span><span class="field-type">nl / es</span></div>
+    <div class="schema-field"><span class="field-name">aangemaakt</span><span class="field-type">timestamp</span></div>
+  </div>
+
+  <div class="schema-card">
+    <div class="schema-naam">energy_logs</div>
+    <div class="schema-field"><span class="field-name">id</span><span class="field-pk">PK · uuid</span></div>
+    <div class="schema-field"><span class="field-name">user_id</span><span class="field-type">FK → users</span></div>
+    <div class="schema-field"><span class="field-name">datum</span><span class="field-type">date</span></div>
+    <div class="schema-field"><span class="field-name">energie</span><span class="field-type">integer 1-10</span></div>
+    <div class="schema-field"><span class="field-name">slaap_uur</span><span class="field-type">float</span></div>
+    <div class="schema-field"><span class="field-name">stress</span><span class="field-type">integer 1-5</span></div>
+    <div class="schema-field"><span class="field-name">notitie</span><span class="field-type">text</span></div>
+  </div>
+
+  <div class="schema-card">
+    <div class="schema-naam">symptoms</div>
+    <div class="schema-field"><span class="field-name">id</span><span class="field-pk">PK · uuid</span></div>
+    <div class="schema-field"><span class="field-name">user_id</span><span class="field-type">FK → users</span></div>
+    <div class="schema-field"><span class="field-name">datum</span><span class="field-type">date</span></div>
+    <div class="schema-field"><span class="field-name">categorie</span><span class="field-type">enum</span></div>
+    <div class="schema-field"><span class="field-name">ernst</span><span class="field-type">integer 1-10</span></div>
+    <div class="schema-field"><span class="field-name">zenuwbaan</span><span class="field-type">string</span></div>
+    <div class="schema-field"><span class="field-name">notitie</span><span class="field-type">text</span></div>
+  </div>
+
+</div>
+
+<!-- ── DEEL 3: COMPONENTEN ── -->
+<h2>③ Component <em>library</em></h2>
+<p class="section-sub">Één block bouwen = overal herbruikbaar — start met EnergyBattery</p>
+
+<div class="comp-grid">
+  <div class="comp-card">
+    <div class="comp-card-naam">🔋 EnergyBattery</div>
+    <div class="comp-card-desc">Visuele energiemeter 1-10. Kern van alles. Onder 4 → pauze-protocol. Past in dashboard, Ventoux-app, Framer-pagina.</div>
+    <div class="comp-card-props">props: { energie: number, drempel: number,
+  onUpdate: (n) => void }
+status: 'ok' | 'mid' | 'laag' | 'stop'
+→ stuurt kleur, animatie, banner aan</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-card-naam">🫀 SymptoomKaart</div>
+    <div class="comp-card-desc">Selecteerbaar symptoom met ernst-slider, familie-tip, zenuwbaan-koppeling. Bouwsteen van MS Gezicht.</div>
+    <div class="comp-card-props">props: { symptoom: object, geselecteerd: bool,
+  ernst: number, onSelect: fn }
+emits: symptoomGekozen, ernstGewijzigd</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-card-naam">🧠 ZenuwVisualisatie</div>
+    <div class="comp-card-desc">SVG zenuwstelsel met actieve banen. Pulseert bij laesie-locaties. Drie modi: anatomie / MRI / toekomst.</div>
+    <div class="comp-card-props">props: { actieveBanen: string[],
+  modus: 'anatomie'|'mri'|'wildDISCO' }
+→ animeert via CSS + JS toggle</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-card-naam">🤖 AIAdviesBlock</div>
+    <div class="comp-card-desc">Vraagt Claude API om persoonlijk pacing-advies op basis van energie + symptomen. Toont streaming response.</div>
+    <div class="comp-card-props">input: { energie, symptomen, context }
+output: { advies: string, acties: array }
+→ Claude claude-sonnet-4-20250514</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-card-naam">📅 DagPlanner</div>
+    <div class="comp-card-desc">1-3-5 takenlijst (groot/middel/klein) aangepast aan dagelijkse energie. Blokkeert nieuwe taken bij laag energie.</div>
+    <div class="comp-card-props">props: { energie: number, taken: Task[] }
+→ filtert op energiekosten
+→ slaat op in state.json</div>
+  </div>
+  <div class="comp-card">
+    <div class="comp-card-naam">🏔️ VentouxTracker</div>
+    <div class="comp-card-desc">Klimvoortgang, routes, offline reisapp koppeling. Herbruikbaar voor toekomstige klimmen (LimburgsMooiste etc.).</div>
+    <div class="comp-card-props">props: { route: object, voortgang: number }
+→ koppelt aan routes.js
+→ offline-first via Service Worker</div>
+  </div>
+</div>
+
+<!-- ── DEEL 4: AI ROUTER ── -->
+<h2>④ AI <em>Router</em></h2>
+<p class="section-sub">Jij curateert — AI executeert. Geen chatbot, een digitale twin van jouw visie</p>
+
+<div class="ai-flow">
+  <div class="ai-stap">
+    <div class="ai-stap-num">1</div>
+    <div>
+      <div class="ai-stap-label">Input verzamelen</div>
+      <div class="ai-stap-desc">Energie (1-10) + actieve symptomen + context (dag, recent nieuws, Ocrevus-cyclus) → gestructureerd object als context voor de prompt</div>
+    </div>
+  </div>
+  <div class="ai-stap">
+    <div class="ai-stap-num">2</div>
+    <div>
+      <div class="ai-stap-label">System prompt — jouw visie als instructie</div>
+      <div class="ai-stap-desc">Vaste system prompt met ForwardJuntos waarden: energie-bewust, geen overkill, menselijk, wetenschappelijk onderbouwd. <span class="ai-code">claude-sonnet-4-20250514</span></div>
+    </div>
+  </div>
+  <div class="ai-stap">
+    <div class="ai-stap-num">3</div>
+    <div>
+      <div class="ai-stap-label">Route naar juiste module</div>
+      <div class="ai-stap-desc">Router beslist: pacing-advies → <span class="ai-code">PacingCoach</span> · symptoomvraag → <span class="ai-code">SymptoomAnalyser</span> · dagplanning → <span class="ai-code">DagPlanner</span></div>
+    </div>
+  </div>
+  <div class="ai-stap">
+    <div class="ai-stap-num">4</div>
+    <div>
+      <div class="ai-stap-label">Response tonen + opslaan</div>
+      <div class="ai-stap-desc">Streaming response in UI · opgeslagen in energy_logs met datum · na 30 dagen lokaal verwijderd (GDPR)</div>
+    </div>
+  </div>
+  <div class="ai-stap">
+    <div class="ai-stap-num">5</div>
+    <div>
+      <div class="ai-stap-label">Gebruiker curatEert</div>
+      <div class="ai-stap-desc">Thumbs up/down op advies · jij leert wat werkt voor jouw doelgroep · data stuurt volgende iteratie van prompts</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── DEEL 5: FASERING ── -->
+<h2>⑤ <em>Fasering</em> — energie-bewust</h2>
+<p class="section-sub">Kleine stappen stapelen. Geen alles-of-niets. Stop/door criteria per fase</p>
+
+<div class="fases">
+
+  <div class="phase-block p1">
+    <div class="phase-label">Fase 1 · Nu actief</div>
+    <div class="phase-naam">Fundament &amp; <em>Zichtbaarheid</em></div>
+    <div class="phase-periode">Mei → Juli 2026</div>
+    <ul class="phase-acties">
+      <li>Lokale server draait (✓ gedaan)</li>
+      <li>GitHub repos live (✓ gedaan)</li>
+      <li>LinkedIn 2×/week — Ventoux verhaal</li>
+      <li>Framer site op forwardjuntos.nl (9 juni)</li>
+      <li>5 research interviews MS-patiënten</li>
+      <li>Anna follow-up — rapport verwerken</li>
+    </ul>
+    <div class="phase-doel">Doel: 100 volgers LinkedIn · "Start hier" sectie live</div>
+  </div>
+
+  <div class="phase-block p2">
+    <div class="phase-label">Fase 2 · Q3 2026</div>
+    <div class="phase-naam">CoreFlow <em>MVP</em></div>
+    <div class="phase-periode">Augustus → Oktober 2026</div>
+    <ul class="phase-acties">
+      <li>EnergyBattery component bouwen</li>
+      <li>SymptoomKaart + MS Gezicht integreren</li>
+      <li>AI Router eerste versie</li>
+      <li>GDPR-audit uitvoeren</li>
+      <li>MS Fonds subsidie aanvragen</li>
+      <li>Eerste 50 vroege gebruikers</li>
+    </ul>
+    <div class="phase-doel">Doel: werkende MVP · eerste echte gebruikers · validatie</div>
+  </div>
+
+  <div class="phase-block p3">
+    <div class="phase-label">Fase 3 · Q4 2026</div>
+    <div class="phase-naam">Eerste <em>Inkomsten</em></div>
+    <div class="phase-periode">November 2026 → Januari 2027</div>
+    <ul class="phase-acties">
+      <li>Freemium → Explorer €9,99/mnd</li>
+      <li>KvK-inschrijving bij draagvlak</li>
+      <li>B2B gesprekken zorginstellingen</li>
+      <li>Digitale gids "Van diagnose naar inzicht"</li>
+      <li>ZonMw subsidie via MS Vereniging</li>
+    </ul>
+    <div class="phase-doel">Doel: €500–2.000/mnd · bewijzen dat het werkt</div>
+  </div>
+
+  <div class="phase-block p4">
+    <div class="phase-label">Fase 4 · 2027+</div>
+    <div class="phase-naam">Schalen &amp; <em>Impact</em></div>
+    <div class="phase-periode">2027 en verder</div>
+    <ul class="phase-acties">
+      <li>Founder tier €29,99/mnd + hardware</li>
+      <li>Ecuador / LatAm gelokaliseerde versie</li>
+      <li>Horizon Europe via Anna/Martha</li>
+      <li>Andere hersenaandoeningen toevoegen</li>
+      <li>SaaS licenties zorginstellingen</li>
+    </ul>
+    <div class="phase-doel">Doel: €10K+/mnd · zelfstandig ondernemen</div>
+  </div>
+
+</div>
+
+<!-- ── DEEL 6: PRICING ── -->
+<h2>⑥ Monetisatie — <em>Value first</em></h2>
+<p class="section-sub">Notion-principe: gratis tier is niet beperkt maar gericht. Vertrouwen gaat voor geld</p>
+
+<table class="pricing-tabel">
+  <thead>
+    <tr>
+      <th>Tier</th>
+      <th>Wat je krijgt</th>
+      <th>Prijs</th>
+      <th>Wanneer</th>
+      <th>EO Principe</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="tier-naam">🌱 Starter</span></td>
+      <td>Energietracker · Zenuwkaart · MS Gezicht · Community</td>
+      <td><span class="tier-prijs">€0</span></td>
+      <td>Fase 1 — nu</td>
+      <td>Value First</td>
+    </tr>
+    <tr>
+      <td><span class="tier-naam">🚴 Explorer</span></td>
+      <td>Volledige CoreFlow app · Onbeperkt AI advies · Persoonlijke rapporten · PDF export</td>
+      <td><span class="tier-prijs">€9,99</span><span style="font-size:10px;color:var(--ink3)">/mnd</span></td>
+      <td>Fase 3 — Q4 2026</td>
+      <td>Leadership Tools</td>
+    </tr>
+    <tr>
+      <td><span class="tier-naam">🤝 Founder</span></td>
+      <td>Alles van Explorer · Hardware bundel (MSrepen) · 1-op-1 pacing consult · Early access</td>
+      <td><span class="tier-prijs">€29,99</span><span style="font-size:10px;color:var(--ink3)">/mnd</span></td>
+      <td>Fase 4 — 2027</td>
+      <td>Network Value</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ── START CHECKLIST ── -->
+<h2>⑦ Start <em>9 juni</em> — klaarstaan</h2>
+<p class="section-sub">Alles staat klaar. Jij hoeft alleen maar te beginnen waar je energie is</p>
+
+<div class="start-checklist">
+  <div class="check-item">
+    <div class="check-box check-done">✓</div>
+    <div class="check-text">
+      <strong>Lokale server draait</strong>
+      127.0.0.1:8080 · Node.js/Express · 5 apps
+      <span class="check-when">✓ Gedaan — 17 mei 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-done">✓</div>
+    <div class="check-text">
+      <strong>GitHub repos live</strong>
+      Dashboard · Zenuwkaart · MS Gezicht · Ventoux
+      <span class="check-when">✓ Gedaan — mei 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-done">✓</div>
+    <div class="check-text">
+      <strong>Architectuur gedocumenteerd</strong>
+      Dit document — klaar voor Anna, investeerders
+      <span class="check-when">✓ Gedaan — 17 mei 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-todo"></div>
+    <div class="check-text">
+      <strong>Mont Ventoux + LimburgsMooiste</strong>
+      Research vragen stellen · community verhaal
+      <span class="check-when">25 + 29 mei 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-todo"></div>
+    <div class="check-text">
+      <strong>Bericht Anna Valadzko</strong>
+      Update sturen · juni-afspraak bevestigen
+      <span class="check-when">Voor 23 mei 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-todo"></div>
+    <div class="check-text">
+      <strong>Framer site opstarten</strong>
+      forwardjuntos.nl · "Start hier" + Ventoux verhaal
+      <span class="check-when">Week van 9 juni 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-todo"></div>
+    <div class="check-text">
+      <strong>EnergyBattery component bouwen</strong>
+      Eerste block · herbruikbaar fundament
+      <span class="check-when">Juni–Juli 2026</span>
+    </div>
+  </div>
+  <div class="check-item">
+    <div class="check-box check-todo"></div>
+    <div class="check-text">
+      <strong>5 research interviews</strong>
+      MS-patiënten · input voor MVP features
+      <span class="check-when">Juni–Augustus 2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div style="margin-top:48px;padding-top:20px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);font-family:'DM Mono',monospace;">
+  <span>ForwardJuntos · Dominique Hermans · Heerlen</span>
+  <span>Platform Architectuur 2.0 · Mei 2026</span>
+</div>
+
+</div><!-- /wrap -->
+
+<button class="print-btn no-print" onclick="window.print()">🖨️ Print / PDF</button>
+
+</body>
+</html>
